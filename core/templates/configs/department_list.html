@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Departments</h3>
+  <a class="btn btn-primary" href="{% url 'core:department_create' %}">Create Department</a>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Name</th><th>Company</th><th>Active</th></tr></thead>
+  <tbody>
+    {% for d in departments %}
+    <tr><td>{{ d.name }}</td><td>{{ d.company }}</td><td>{{ d.active }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">No departments yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

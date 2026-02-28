@@ -1,0 +1,336 @@
+/* ==========================================================================
+   FORM ERROR MESSAGE STYLING — M-PESA RED
+   ========================================================================== */
+
+.errorlist {
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 0 0;
+}
+
+.errorlist li {
+    color: var(--brand-red) !important;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-top: 2px;
+}
+
+/* ========================================================================== */
+/* One Africa / M-Pesa Inspired Theme + Larger Typography */
+/* ========================================================================== */
+
+/* ===== Brand Palette ===== */
+:root{
+  --brand-red: #DC241F;
+  --brand-green: #34B233;
+  --brand-black: #000000;
+  --brand-gold: #FFCC00;
+  --brand-blue: #00A0D6;
+  --brand-gray: #6c757d;
+  --brand-bg: #f7f8f9;
+  --card-border: #e9ecef;
+}
+
+/* ========================================================================== */
+/* TYPOGRAPHY */
+/* ========================================================================== */
+
+html { font-size: 16px; }
+@media (min-width: 768px) { html { font-size: 17px; } }
+@media (min-width: 1200px) { html { font-size: 18px; } }
+
+body {
+  line-height: 1.6;
+  background: var(--brand-bg);
+  color: #222;
+}
+
+h1, .display-1 { font-size: 2.2rem; font-weight: 800; color: var(--brand-black); }
+h2, .display-2 { font-size: 1.8rem; font-weight: 700; color: var(--brand-black); }
+h3, .card-header, .h3 { font-size: 1.35rem; font-weight: 700; color: var(--brand-black); }
+
+/* ========================================================================== */
+/* NAVBAR */
+/* ========================================================================== */
+
+.navbar {
+  background: #fff !important;
+  border-bottom: 4px solid var(--brand-green);
+}
+
+.navbar-brand {
+  font-weight: 900;
+  letter-spacing: .3px;
+  color: var(--brand-black) !important;
+  font-size: 1.25rem;
+}
+
+.nav-link {
+  color: var(--brand-black) !important;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: color .2s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus {
+  color: var(--brand-red) !important;
+}
+
+/* ========================================================================== */
+/* BUTTONS */
+/* ========================================================================== */
+
+.btn {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background-color: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #b81f1b;
+  border-color: #b81f1b;
+}
+
+/* ========================================================================== */
+/* LOGIN PAGE — M-Pesa Inspired, Centered, Clean
+   ========================================================================== */
+
+.login-page.container-fluid {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.login-viewport {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-card {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 40px 30px;
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+}
+
+/* Titles */
+.login-card .login-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--brand-black);
+}
+
+.login-card .login-subtitle {
+  font-size: 1.05rem;
+  color: var(--brand-gray);
+  margin-bottom: 26px;
+}
+
+/* ========================================================================== */
+/* LABELS — 40% Bigger, Not CAPS, Centered */
+/* ========================================================================== */
+
+.login-card .form-label {
+  width: 100%;
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.25px;
+  color: var(--brand-black);
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+/* ========================================================================== */
+/* INPUT FIELDS — 40% Larger, Centered, M-Pesa Styled */
+/* ========================================================================== */
+
+.login-card .form-control,
+.login-card .form-select {
+  width: 100%;
+  max-width: 360px;
+  font-size: 1.45rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: 14px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid #cfd8df;
+}
+
+.login-card .form-control:focus,
+.login-card .form-select:focus {
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 .22rem rgba(52,178,51,.25);
+}
+
+/* ========================================================================== */
+/* BUTTON — Centered, Original M-Pesa Red */
+/* ========================================================================== */
+
+.login-card .login-btn {
+  width: 100%;
+  max-width: 340px;
+  font-size: 1.25rem;
+  padding: 0.9rem;
+  border-radius: 12px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 26px;
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+}
+
+.login-card .login-btn:hover {
+  background: #b81f1b;
+  border-color: #b81f1b;
+}
+
+/* ========================================================================== */
+/* RESPONSIVE */
+/* ========================================================================== */
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+  .login-card .login-title {
+    font-size: 1.75rem;
+  }
+  .login-card .form-control,
+  .login-card .form-select {
+    font-size: 1.15rem;
+    padding: 0.85rem;
+  }
+}
+
+/* ========================================================================== */
+/* STATUS BADGES — M-PESA Colors Restored */
+/* ========================================================================== */
+
+.status-approved {
+    background-color: var(--brand-green) !important;
+    color: #fff !important;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 0.80rem;
+}
+
+.status-rejected {
+    background-color: var(--brand-red) !important;
+    color: #fff !important;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 0.80rem;
+}
+
+.status-pending {
+    background-color: var(--brand-gray) !important;
+    color: #fff !important;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 0.80rem;
+}
+
+.badge.status-approved { background-color: var(--brand-green) !important; color: #fff !important; }
+.badge.status-rejected { background-color: var(--brand-red) !important; color: #fff !important; }
+.badge.status-pending { background-color: var(--brand-gray) !important; color: #fff !important; }
+
+/* ========================================================================== */
+/* M-PESA THEMED CONFIRM MODAL — SCOPED & SAFE (does not affect charts)
+   ========================================================================== */
+
+#confirmModal .modal-content {
+    border-radius: 16px !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08) !important;
+    background: #ffffff !important;
+}
+
+/* Green accent bar */
+#confirmModal .modal-header {
+    border-bottom: 1px solid var(--card-border) !important;
+    padding: 18px 22px !important;
+    position: relative;
+}
+
+#confirmModal .modal-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background: var(--brand-green);
+    border-radius: 16px 16px 0 0;
+}
+
+#confirmModal .modal-title {
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    color: var(--brand-black) !important;
+}
+
+#confirmModal .btn-close {
+    opacity: 0.55 !important;
+}
+#confirmModal .btn-close:hover {
+    opacity: 0.8 !important;
+}
+
+#confirmModal .modal-body {
+    padding: 22px !important;
+    font-size: 1.18rem !important;
+    color: var(--brand-black) !important;
+    line-height: 1.45;
+}
+
+#confirmModal .modal-footer {
+    border-top: none !important;
+    padding: 18px 22px !important;
+}
+
+/* NO button */
+#confirmModal .btn-secondary {
+    background: var(--brand-gray) !important;
+    border-color: var(--brand-gray) !important;
+    color: #fff !important;
+    font-size: 1.05rem !important;
+    padding: 0.55rem 1.2rem !important;
+    border-radius: 10px !important;
+}
+
+/* YES button */
+#confirmModal .btn-primary,
+#confirmModal .btn-danger {
+    background: var(--brand-red) !important;
+    border-color: var(--brand-red) !important;
+    color: #fff !important;
+    font-size: 1.05rem !important;
+    padding: 0.55rem 1.2rem !important;
+    border-radius: 10px !important;
+}
+
+#confirmModal .btn-primary:hover,
+#confirmModal .btn-danger:hover {
+    background: #b81f1b !important;
+    border-color: #b81f1b !important;
+}

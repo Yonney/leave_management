@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Approvals</h3>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Employee</th>
+      <th>Type</th>
+      <th>Dates</th>
+      <th>Days</th>
+      <th>Reason</th>
+      <th class="text-end">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for leave in leaves %}
+    <tr>
+      <td>{{ leave.user.get_full_name|default:leave.user.email }}</td>
+      <td>{{ leave.leave_type.name }}</td>
+      <td>{{ leave.start_date }} → {{ leave.end_date }}</td>
+      <td>{{ leave.days }}</td>
+      <td>{{ leave.reason|default:"-" }}</td>
+      <td class="text-end">
+
+        <!-- Approve (POST + confirm) -->
+        <form method="post"
+              action="{% url 'core:approve_request' leave.pk %}"
+              class="d-inline"
+              data-confirm="Approve this leave request?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-sm">Approve</button>
+        </form>
+
+        <!-- Reject (POST + confirm) -->
+        <form method="post"
+              action="{% url 'core:reject_request' leave.pk %}"
+              class="d-inline"
+              data-confirm="Reject this leave request?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+        </form>
+
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center">No pending approvals.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

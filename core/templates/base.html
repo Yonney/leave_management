@@ -1,0 +1,263 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leave Management</title>
+
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/brand.css' %}" rel="stylesheet">
+
+    <!-- =========================
+         GLOBAL PROGRESS OVERLAY CSS
+         ========================= -->
+    <style>
+        #progressOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 20000;
+        }
+
+        .loader-box {
+            background: #ffffff;
+            border: 2px solid var(--brand-green);
+            padding: 28px 36px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 8px 26px rgba(0,0,0,0.15);
+        }
+
+        .spinner {
+            border: 6px solid #e6e6e6;
+            border-top: 6px solid var(--brand-green);
+            border-radius: 50%;
+            width: 58px;
+            height: 58px;
+            animation: spin 0.85s linear infinite;
+            margin: 0 auto 14px auto;
+        }
+
+        @keyframes spin {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-box p {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--brand-black);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================
+     GLOBAL PROGRESS OVERLAY
+     ========================= -->
+<div id="progressOverlay">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <p>Please wait... processing your request</p>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'core:dashboard' %}">
+            <img src="{% static 'img/one-africa-logo.png' %}" alt="logo" style="height:28px; margin-right:10px;">
+            <span>Contractor Leave Management System (CLMS)</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- NAV LINKS -->
+        <div class="collapse navbar-collapse" id="navbarsExample">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:leave_apply' %}">Apply</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:leave_my' %}">My Requests</a>
+                    </li>
+
+                    {% if user.role == 'APPROVER' or user.role == 'ADMIN' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:approval_queue' %}">Approvals</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:dashboard' %}#reports">Reports</a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'ADMIN' %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Admin</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'core:user_list' %}">Users</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'core:company_list' %}">Companies</a></li>
+                                <li><a class="dropdown-item" href="{% url 'core:department_list' %}">Departments</a></li>
+                                <li><a class="dropdown-item" href="{% url 'core:leave_type_list' %}">Leave Types</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <!-- USER + LOGOUT -->
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <span class="navbar-text me-3">
+                            {{ user.get_full_name|default:user.email }}
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'core:logout' %}"
+                              class="d-inline" data-confirm="Log out now?">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link nav-link" style="padding:0;">Logout</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:login' %}">Login</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+
+    </div>
+</nav>
+
+<!-- MAIN -->
+<main class="container py-4">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer text-center">
+    <div class="container">
+        <small>© {% now "Y" %} Leave Management System - Powered by MPA Service Operations</small>
+    </div>
+</footer>
+
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- =========================
+     AUTO SHOW LOADER ON FORMS
+     ========================= -->
+<script>
+    function showLoader() {
+        const overlay = document.getElementById("progressOverlay");
+        overlay.style.display = "flex";
+    }
+
+    document.addEventListener("submit", function (e) {
+        const form = e.target;
+        // avoid double show when confirm modal handles the form
+        if (form.hasAttribute("data-confirm")) return;
+        showLoader();
+    });
+
+    document.addEventListener("click", function (e) {
+        const trigger = e.target.closest("[data-loading]");
+        if (!trigger) return;
+        showLoader();
+    });
+</script>
+
+
+<!-- =========================
+     CONFIRMATION MODAL (Your original script)
+     ========================= -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="confirmModalLabel">Please confirm</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="confirmMessage">
+        Are you sure you want to proceed?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirmNo" data-bs-dismiss="modal">No</button>
+        <button type="button" class="btn btn-primary" id="confirmYes">Yes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    (function () {
+        let resolver = null;
+        const modalEl = document.getElementById('confirmModal');
+        const msgEl = document.getElementById('confirmMessage');
+        const yesBtn = document.getElementById('confirmYes');
+        const noBtn = document.getElementById('confirmNo');
+        const bsModal = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
+
+        function ask(message) {
+            return new Promise((resolve) => {
+                resolver = resolve;
+                msgEl.textContent = message || 'Are you sure you want to proceed?';
+                bsModal.show();
+            });
+        }
+
+        yesBtn.addEventListener('click', () => { bsModal.hide(); resolver && resolver(true); });
+        noBtn.addEventListener('click', () => { bsModal.hide(); resolver && resolver(false); });
+
+        document.addEventListener('click', function (e) {
+            const trigger = e.target.closest('[data-confirm][data-confirm-mode="click"]');
+            if (!trigger) return;
+            e.preventDefault();
+            ask(trigger.getAttribute('data-confirm')).then((ok) => {
+                if (ok) {
+                    const href = trigger.getAttribute('href');
+                    if (href) window.location.href = href;
+                    else trigger.closest('form')?.submit();
+                }
+            });
+        });
+
+        document.addEventListener('submit', function (e) {
+            const form = e.target.closest('form[data-confirm]');
+            if (!form) return;
+            e.preventDefault();
+            ask(form.getAttribute('data-confirm')).then((ok) => {
+                if (ok) form.submit();
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

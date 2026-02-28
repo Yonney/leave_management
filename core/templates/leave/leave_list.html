@@ -1,0 +1,21 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h3>{% if mine %}My Leave Requests{% else %}Leave Requests{% endif %}</h3>
+<table class="table table-striped">
+  <thead><tr><th>Type</th><th>Period</th><th>Days</th><th>Status</th><th>Actioned By</th></tr></thead>
+  <tbody>
+    {% for leave in leaves %}
+    <tr>
+      <td>{{ leave.leave_type.name }}</td>
+      <td>{{ leave.start_date }} → {{ leave.end_date }}</td>
+      <td>{{ leave.days }}</td>
+      <td><span class="badge {% if leave.status == 'PENDING' %}status-pending{% elif leave.status == 'APPROVED' %}status-approved{% elif leave.status == 'REJECTED' %}status-rejected{% else %}bg-secondary{% endif %}">{{ leave.status }}</span></td>
+      <td>{% if leave.approver %}{{ leave.approver.get_full_name|default:leave.approver.email }}{% else %}-{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No records.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

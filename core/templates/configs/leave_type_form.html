@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Create Leave Type</h3>
+<form method="post" style="max-width:520px;">
+  {% csrf_token %}
+  <div class="mb-3"><label class="form-label">Name</label>{{ form.name }}</div>
+  <div class="mb-3"><label class="form-label">Default Days</label>{{ form.default_days }}</div>
+  <div class="form-check mb-3">{{ form.active }} <label class="form-check-label">Active</label></div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-secondary" href="{% url 'core:leave_type_list' %}">Cancel</a>
+</form>
+{% endblock %}

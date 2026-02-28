@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Dashboard</h3>
+
+<!-- ========================================= -->
+<!-- ROW 1: CURRENTLY ON LEAVE (FULL WIDTH)    -->
+<!-- ========================================= -->
+<div class="row">
+  <div class="col-12">
+    <div id="current-on-leave" class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Currently on leave (today)</span>
+        <a href="{% url 'core:current_on_leave_csv' %}" class="btn btn-outline-secondary btn-sm">
+          Download CSV
+        </a>
+      </div>
+      <div class="card-body">
+        {% if current_leaves %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>First name</th>
+                  <th>Last name</th>
+                  <th>Leave type</th>
+                  <th>Days</th>
+                  <th>Start date</th>
+                  <th>End date</th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for leave in current_leaves %}
+                <tr>
+                  <td>{{ leave.user.first_name }}</td>
+                  <td>{{ leave.user.last_name }}</td>
+                  <td>{{ leave.leave_type.name }}</td>
+                  <td>{{ leave.days }}</td>
+                  <td>{{ leave.start_date }}</td>
+                  <td>{{ leave.end_date }}</td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No one is currently on leave.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- ROW 2: BALANCE (LEFT) + USAGE CHART (RIGHT) -->
+<!-- ========================================= -->
+<div class="row">
+  <!-- My Leave Balance -->
+  <div class="col-12 col-md-6">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>My Leave Balance</span>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for b in balances %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="dot me-2
+                {% if b.name|lower|slice:':6' == 'annual' %} dot-green
+                {% elif b.name|lower|slice:':4' == 'sick' %} dot-blue
+                {% elif b.name|lower|slice:':6' == 'family' %} dot-gold
+                {% else %} dot-red
+                {% endif %}">
+              </span>
+              <strong>{{ b.name }}</strong>
+              {% if b.allocated > 0 and b.remaining <= 3 %}
+                <span class="badge bg-danger ms-2">Low</span>
+              {% endif %}
+              <br>
+              <small>Allocated: {{ b.allocated }} · Used: {{ b.used }}</small>
+            </div>
+            <span class="badge
+              {% if b.remaining <= 0 %} bg-danger
+              {% elif b.remaining <= 3 %} bg-warning
+              {% else %} bg-success
+              {% endif %}"
+              style="font-size:1rem;">
+              {{ b.remaining }} days
+            </span>
+          </div>
+          <div class="progress mt-2" style="height: 10px;">
+            <div class="progress-bar
+              {% if b.remaining <= 0 %} bg-danger
+              {% elif b.remaining <= 3 %} bg-warning
+              {% else %} bg-success
+              {% endif %}"
+              role="progressbar"
+              style="width: {% if b.allocated > 0 %}{% widthratio b.used b.allocated 100 %}{% else %}0{% endif %}%;">
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Leave Usage Chart -->
+  <div class="col-12 col-md-6">
+    <div class="card mb-4">
+      <div class="card-header">Leave Usage Chart</div>
+      <div class="card-body d-flex justify-content-center" style="height:260px;">
+        <div style="width:240px; height:240px;">
+          <canvas id="leaveChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- ROW 3: REPORTS (LEFT, WIDE) + RIGHT COLUMN -->
+<!-- ========================================= -->
+<div class="row">
+  <!-- Reports (Left, wider on large screens) -->
+  {% if user.role == 'APPROVER' or user.role == 'ADMIN' %}
+  <div class="col-12 col-lg-8">
+    <div id="reports" class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Reports: Employee Leave (by category)</span>
+        <div>
+          <!-- CSV download preserves current filters -->
+          <a
+            href="{% url 'core:dashboard_report_csv' %}?start_date={{ report_start_date }}&end_date={{ report_end_date }}&company={{ report_company }}&department={{ report_department }}"
+            class="btn btn-outline-secondary btn-sm"
+          >
+            Download CSV
+          </a>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+          <div class="col-12 col-sm-auto">
+            <label class="form-label" for="start_date">Start date</label>
+            <input type="date" id="start_date" name="start_date" value="{{ report_start_date }}" class="form-control">
+          </div>
+          <div class="col-12 col-sm-auto">
+            <label class="form-label" for="end_date">End date</label>
+            <input type="date" id="end_date" name="end_date" value="{{ report_end_date }}" class="form-control">
+          </div>
+          <div class="col-12 col-sm-auto">
+            <label class="form-label" for="company">Company</label>
+            <select id="company" name="company" class="form-select">
+              <option value="">All companies</option>
+              {% for c in report_companies %}
+              <option value="{{ c.id }}" {% if report_company|default:'' == c.id|stringformat:"s" %}selected{% endif %}>
+                {{ c.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12 col-sm-auto">
+            <label class="form-label" for="department">Department</label>
+            <select id="department" name="department" class="form-select">
+              <option value="">All departments</option>
+              {% for d in report_departments %}
+              <option value="{{ d.id }}" {% if report_department|default:'' == d.id|stringformat:"s" %}selected{% endif %}>
+                {{ d.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12 col-sm-auto align-self-end">
+            <button type="submit" class="btn btn-primary">Run report</button>
+          </div>
+        </form>
+
+        {% if report_rows %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Company</th>
+                <th>Department</th>
+                {% for lt_name in report_leave_types %}
+                  <th>{{ lt_name }} — Alloc</th>
+                  <th>{{ lt_name }} — Taken</th>
+                  <th>{{ lt_name }} — Bal</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in report_rows %}
+              <tr>
+                <td>{{ r.user.get_full_name|default:r.user.email }}</td>
+                <td>{{ r.company }}</td>
+                <td>{{ r.department }}</td>
+                {% for cell in r.per_type %}
+                  <td>{{ cell.allocated }}</td>
+                  <td>{{ cell.taken }}</td>
+                  <td>{{ cell.balance }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted mb-0">
+            Pick a <strong>Start</strong> and <strong>End</strong> date, optionally choose a <strong>Company</strong> and <strong>Department</strong>, then click <strong>Run report</strong>.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Right column: My recent + Pending (stacked) -->
+  <div class="col-12 {% if user.role == 'APPROVER' or user.role == 'ADMIN' %}col-lg-4{% else %}col-lg-12{% endif %}">
+    <!-- My recent leave requests -->
+    <div class="card mb-4">
+      <div class="card-header">My recent leave requests</div>
+      <ul class="list-group list-group-flush">
+        {% for leave in my_leaves %}
+        <li class="list-group-item">
+          <strong>{{ leave.leave_type.name }}</strong> —
+          {{ leave.start_date }} to {{ leave.end_date }} ({{ leave.days }} days)
+          <span class="badge float-end
+            {% if leave.status == 'PENDING' %}status-pending
+            {% elif leave.status == 'APPROVED' %}status-approved
+            {% elif leave.status == 'REJECTED' %}status-rejected
+            {% else %}bg-secondary{% endif %}">
+            {{ leave.status }}
+          </span>
+        </li>
+        {% empty %}
+        <li class="list-group-item">No requests yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if pending_approvals %}
+    <div class="card mb-4">
+      <div class="card-header">Pending approvals</div>
+      <ul class="list-group list-group-flush">
+        {% for leave in pending_approvals %}
+        <li class="list-group-item">
+          <strong>{{ leave.user.get_full_name|default:leave.user.email }}</strong>
+          — {{ leave.leave_type.name }}
+          ({{ leave.start_date }} → {{ leave.end_date }})
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAFE JSON BLOCKS FOR PIE CHART -->
+<!-- ============================== -->
+<script id="chart-labels" type="application/json">[
+{% for b in balances %}"{{ b.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+]</script>
+
+<script id="chart-used" type="application/json">[
+{% for b in balances %}{{ b.used|default:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}
+]</script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  Chart.defaults.responsive = true;
+  Chart.defaults.maintainAspectRatio = false;
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#000';
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const labels = JSON.parse(document.getElementById('chart-labels').textContent || "[]");
+    const usedData = JSON.parse(document.getElementById('chart-used').textContent || "[]");
+    if (!labels.length || !usedData.length) return;
+
+    const colors = [
+      cssVar('--brand-green'),
+      cssVar('--brand-blue'),
+      cssVar('--brand-red'),
+      cssVar('--brand-gold'),
+      cssVar('--brand-black'),
+    ];
+
+    const ctx = document.getElementById('leaveChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: usedData,
+            backgroundColor: labels.map((_, i) => colors[i % colors.length])
+          }]
+        },
+        options: {
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 14, usePointStyle: true, pointStyle: 'circle' }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+
+{% endblock %}
